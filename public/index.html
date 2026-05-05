@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuoteEngine AI — AI-Powered Quotation & Invoice Automation</title>
+<meta name="description" content="AI-powered quotation and invoice automation for enterprise systems integrators. Generate professional quotes from plain English briefs in seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0f1e;--bg2:#111827;--bg3:#0a1628;
+  --card:#141e33;--card-h:#1a2740;
+  --accent:#0d9488;--accent-l:#14b8a6;--accent-gl:#5eead4;
+  --t1:#f1f5f9;--t2:#94a3b8;--t3:#64748b;--t4:#475569;
+  --border:rgba(255,255,255,0.06);--border-h:rgba(255,255,255,0.1);
+  --white:#ffffff;--red:#ef4444;
+}
+html{font-size:16px}
+body{
+  min-height:100vh;
+  background:linear-gradient(145deg,var(--bg) 0%,var(--bg2) 50%,var(--bg3) 100%);
+  color:var(--t1);font-family:'DM Sans','Segoe UI',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.outfit{font-family:'Outfit','DM Sans',sans-serif}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;color:var(--t1);outline:none}
+a{color:var(--accent-l);text-decoration:none}
+
+/* ─── HEADER ─── */
+.header{padding:20px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.logo-box{display:flex;align-items:center;gap:12px}
+.logo-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-l));display:flex;align-items:center;justify-content:center;font-family:'Outfit';font-weight:800;font-size:18px;color:#fff}
+.logo-text h2{font-size:18px;font-weight:700;color:var(--t1)}
+.logo-text p{font-size:12px;color:var(--t3)}
+.header-date{font-size:13px;color:var(--t3)}
+
+/* ─── STATS ─── */
+.stats{padding:28px 28px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:18px}
+.stat-card .icon{margin-bottom:8px;color:var(--accent-l)}
+.stat-card .label{font-size:13px;color:var(--t2)}
+.stat-card .value{font-family:'Outfit';font-weight:700;font-size:22px;color:var(--t1);margin-top:4px}
+
+/* ─── CTA ─── */
+.cta-area{padding:28px}
+.cta-btn{
+  width:100%;padding:18px;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),#0f766e);
+  font-family:'Outfit';font-weight:700;font-size:17px;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 4px 24px rgba(13,148,136,0.3);transition:transform .15s,box-shadow .15s;
+}
+.cta-btn:hover{transform:translateY(-1px);box-shadow:0 6px 32px rgba(13,148,136,0.45)}
+
+/* ─── RECENT ─── */
+.recent{padding:0 28px 28px}
+.recent h3{font-size:15px;font-weight:600;color:var(--t2);margin-bottom:14px}
+.recent-empty{
+  background:rgba(255,255,255,0.02);border:1px dashed var(--border-h);
+  border-radius:12px;padding:48px 20px;text-align:center;color:var(--t4);font-size:14px;
+}
+.quote-row{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;padding:14px 18px;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:8px;transition:background .15s;
+}
+.quote-row:hover{background:rgba(255,255,255,0.06)}
+.quote-row .name{font-weight:600;font-size:14px;color:var(--t1)}
+.quote-row .meta{font-size:12px;color:var(--t3);margin-top:2px}
+.quote-row .price{font-weight:600;font-size:14px;color:var(--accent-l)}
+.badge{font-size:11px;padding:2px 8px;border-radius:6px;display:inline-block;margin-top:4px}
+.badge-draft{background:rgba(251,191,36,0.15);color:#fbbf24}
+.badge-invoiced{background:rgba(34,197,94,0.15);color:#22c55e}
+
+/* ─── INPUT SCREEN ─── */
+.sub-header{padding:14px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.sub-header h2{font-size:16px;font-weight:700;color:var(--t1)}
+.back-btn{color:var(--t2);display:flex;padding:4px}
+.back-btn:hover{color:var(--t1)}
+
+.mode-toggle{padding:18px 24px 0;display:flex;gap:8px}
+.mode-btn{
+  flex:1;padding:10px 16px;border-radius:10px;
+  border:1px solid var(--border-h);background:rgba(255,255,255,0.02);
+  font-size:13px;font-weight:600;color:var(--t2);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .15s;
+}
+.mode-btn.active{border-color:var(--accent);background:rgba(13,148,136,0.12);color:var(--accent-l)}
+
+.input-area{padding:18px 24px}
+.input-hint{font-size:13px;color:var(--t3);margin-bottom:16px}
+
+.scenario-card{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;cursor:pointer;
+  margin-bottom:8px;transition:background .15s;text-align:left;width:100%;
+}
+.scenario-card:hover{background:rgba(255,255,255,0.06)}
+.scenario-title{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--t1)}
+.scenario-preview{font-size:12px;color:var(--t3);margin-top:4px;line-height:1.4}
+
+.chat-box{position:relative;margin-top:18px}
+.chat-box textarea{
+  width:100%;min-height:140px;padding:16px;padding-right:56px;
+  background:rgba(255,255,255,0.04);border:1px solid var(--border-h);
+  border-radius:12px;font-size:14px;resize:vertical;line-height:1.6;
+}
+.chat-box textarea:focus{border-color:var(--accent)}
+.send-btn{
+  position:absolute;bottom:12px;right:12px;
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s;
+}
+.send-btn.active{background:linear-gradient(135deg,var(--accent),#0f766e);color:#fff}
+.send-btn.inactive{background:rgba(255,255,255,0.05);color:var(--t4)}
+
+/* ─── FORM MODE ─── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.04em}
+.form-group input,.form-group select{
+  width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);
+  border:1px solid var(--border-h);border-radius:8px;font-size:14px;
+}
+.form-group select{background:#1a2235}
+.tier-btns{display:flex;gap:6px}
+.tier-btn{
+  flex:1;padding:10px 8px;border-radius:8px;font-size:12px;font-weight:600;
+  border:1px solid var(--border-h);background:rgba(255,255,255,0.02);color:var(--t2);
+  transition:all .15s;
+}
+.tier-btn.active{border-color:var(--accent);background:rgba(13,148,136,0.12);color:var(--accent-l)}
+.solution-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;
+  border:1px solid var(--border-h);background:rgba(255,255,255,0.02);color:var(--t2);
+  transition:all .15s;
+}
+.chip.active{border-color:var(--accent);background:rgba(13,148,136,0.15);color:var(--accent-l)}
+.generate-btn{
+  width:100%;padding:14px;border-radius:10px;
+  font-family:'Outfit';font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:16px;transition:all .15s;
+}
+.generate-btn.active{background:linear-gradient(135deg,var(--accent),#0f766e);color:#fff}
+.generate-btn.inactive{background:rgba(255,255,255,0.05);color:var(--t4)}
+
+/* ─── LOADING ─── */
+.loading-screen{display:flex;align-items:center;justify-content:center;min-height:80vh;text-align:center}
+.loading-icon{
+  width:64px;height:64px;border-radius:16px;margin:0 auto 24px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-l));
+  display:flex;align-items:center;justify-content:center;
+  animation:pulse 2s ease-in-out infinite;
+}
+.loading-steps{text-align:left;max-width:300px;margin:0 auto}
+.loading-step{display:flex;align-items:center;gap:10px;margin-bottom:12px;transition:opacity .5s}
+.loading-step.inactive{opacity:.3}
+.spinner{width:16px;height:16px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
+.check-icon{color:var(--accent-l);font-size:16px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ─── REVIEW SCREEN ─── */
+.review-actions{display:flex;gap:8px}
+.action-btn{
+  padding:8px 14px;border-radius:8px;font-size:12px;font-weight:600;
+  display:flex;align-items:center;gap:6px;transition:all .15s;
+}
+.action-btn.outline{background:rgba(255,255,255,0.05);border:1px solid var(--border-h);color:var(--t2)}
+.action-btn.primary{background:rgba(13,148,136,0.12);border:1px solid var(--accent);color:var(--accent-l)}
+
+.doc-area{padding:20px 24px;max-width:100%}
+.doc-area.export{padding:32px 40px;max-width:800px;margin:0 auto;background:#fff;color:#1e293b;min-height:100vh}
+
+.quote-meta{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;padding:16px 20px;margin-bottom:24px;
+}
+.export .quote-meta{background:#f8fafc;border-color:#e2e8f0}
+.meta-label{font-size:11px;color:var(--t2);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+
+.solution-header{
+  font-size:13px;font-weight:700;color:var(--accent-l);
+  text-transform:uppercase;letter-spacing:.04em;
+  margin-bottom:8px;padding-bottom:6px;
+  border-bottom:1px solid var(--border);
+}
+.export .solution-header{color:var(--accent);border-color:#e2e8f0}
+
+table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px}
+th{padding:8px;text-align:left;font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+th.right{text-align:right}
+td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,0.04)}
+.export td{border-color:#f1f5f9}
+td.right{text-align:right}
+td .qty-input,td .price-input{
+  width:60px;padding:4px 6px;text-align:right;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border-h);
+  border-radius:4px;font-size:13px;
+}
+td .price-input{width:80px}
+td .remove-btn{color:var(--red);opacity:.5;font-size:14px;padding:2px}
+td .remove-btn:hover{opacity:1}
+
+.totals-box{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;padding:16px 20px;margin-top:8px;
+}
+.export .totals-box{background:#f8fafc;border-color:#e2e8f0}
+.total-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;color:var(--t2)}
+.total-grand{
+  display:flex;justify-content:space-between;padding:10px 0 4px;
+  margin-top:8px;border-top:1px solid var(--border);
+  font-family:'Outfit';font-weight:700;font-size:18px;color:var(--t1);
+}
+.export .total-grand{color:#0f172a;border-color:#e2e8f0}
+.total-usd{text-align:right;font-size:12px;color:var(--t2);margin-top:2px}
+
+.reco-box{
+  margin-top:20px;padding:14px 18px;border-radius:10px;
+  background:rgba(13,148,136,0.06);border:1px solid rgba(13,148,136,0.15);
+}
+.export .reco-box{background:#f0fdfa;border-color:#99f6e4}
+.reco-label{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.reco-text{font-size:13px;line-height:1.6;color:var(--t2)}
+.export .reco-text{color:#475569}
+
+.payment-box{margin-top:20px;padding:16px 20px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border)}
+.export .payment-box{background:#f8fafc;border-color:#e2e8f0}
+
+.terms-box{margin-top:20px;padding:14px 18px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0}
+.signature-grid{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.sig-line{border-bottom:1px solid #cbd5e1;margin-bottom:8px;padding-bottom:40px}
+
+.doc-footer{margin-top:32px;padding-top:16px;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:var(--t2)}
+
+.error-box{margin:16px 24px 0;padding:12px 16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:8px;color:#f87171;font-size:13px}
+
+/* ─── EXPORT (white mode) ─── */
+.export{background:#fff;color:#1e293b}
+.export .meta-label{color:#94a3b8}
+.export th{color:#94a3b8;border-color:#e2e8f0}
+.export .total-row{color:#64748b}
+
+/* ─── PRINT ─── */
+@media print{body{background:#fff!important}button,.sub-header,.header{display:none!important}.doc-area{padding:20px!important}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .quote-meta{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ─── STATE ──────────────────────────────────────────────────────
+const state = {
+  screen: "home",
+  inputMode: "chat",
+  chatInput: "",
+  formData: { clientName:"", industry:"", location:"", solutionAreas:[], budgetTier:"Standard", description:"" },
+  quote: null,
+  loading: false,
+  loadingStep: 0,
+  quotes: [],
+  viewMode: "quote",
+  error: "",
+};
+
+// ─── PRODUCT CATALOG ────────────────────────────────────────────
+const PRODUCT_CATALOG = {"Low Current & Security":{"CCTV - Indoor Dome":[{id:"cctv-01",name:"DS-2CD1143G0-I 4MP Dome",vendor:"Hikvision",tier:"Economy",price:450,unit:"unit"},{id:"cctv-02",name:"IPC-HDBW2431E-S 4MP Dome",vendor:"Dahua",tier:"Standard",price:680,unit:"unit"},{id:"cctv-03",name:"P3245-V 2MP Dome",vendor:"Axis",tier:"Premium",price:1200,unit:"unit"}],"CCTV - Outdoor Bullet":[{id:"cctv-04",name:"DS-2CD2043G2-I 4MP Bullet",vendor:"Hikvision",tier:"Economy",price:550,unit:"unit"},{id:"cctv-05",name:"IPC-HFW2431T-ZAS 4MP Bullet",vendor:"Dahua",tier:"Standard",price:780,unit:"unit"},{id:"cctv-06",name:"Q1786-LE 4MP Bullet",vendor:"Axis",tier:"Premium",price:1450,unit:"unit"}],"CCTV - NVR":[{id:"cctv-07",name:"DS-7732NI-K4 32CH NVR",vendor:"Hikvision",tier:"Economy",price:3200,unit:"unit"},{id:"cctv-08",name:"DHI-NVR5432-16P 32CH NVR",vendor:"Dahua",tier:"Standard",price:4500,unit:"unit"},{id:"cctv-09",name:"S1132 32CH NVR",vendor:"Axis",tier:"Premium",price:8200,unit:"unit"}],"Access Control - Reader":[{id:"ac-01",name:"DS-K1T671M Face Terminal",vendor:"Hikvision",tier:"Economy",price:800,unit:"unit"},{id:"ac-02",name:"iCLASS SE R40 Reader",vendor:"HID Global",tier:"Standard",price:1200,unit:"unit"},{id:"ac-03",name:"iCLASS SE RK40 Keypad Reader",vendor:"HID Global",tier:"Premium",price:1500,unit:"unit"}],"Access Control - Controller":[{id:"ac-04",name:"DS-K2604 4-Door Controller",vendor:"Hikvision",tier:"Economy",price:1800,unit:"unit"},{id:"ac-05",name:"VertX EVO V2000 Controller",vendor:"HID Global",tier:"Standard",price:2800,unit:"unit"}],"Fire Alarm - Panel":[{id:"fa-01",name:"FPA-5000 Panel",vendor:"Bosch",tier:"Standard",price:12000,unit:"unit"},{id:"fa-02",name:"FireFinder XLS Panel",vendor:"Siemens",tier:"Premium",price:18000,unit:"unit"}],"Fire Alarm - Detector":[{id:"fa-03",name:"FAP-425-O Smoke Detector",vendor:"Bosch",tier:"Standard",price:180,unit:"unit"},{id:"fa-04",name:"FDO241 Smoke Detector",vendor:"Siemens",tier:"Premium",price:250,unit:"unit"}],"PA System":[{id:"pa-01",name:"Plena Matrix DSP",vendor:"Bosch",tier:"Standard",price:2800,unit:"unit"},{id:"pa-02",name:"LBB4414/00 Zone Speaker",vendor:"Bosch",tier:"Standard",price:320,unit:"unit"}],"Nurse Call":[{id:"nc-01",name:"Bed Station Unit",vendor:"Ackermann",tier:"Standard",price:350,unit:"unit"},{id:"nc-02",name:"Corridor Display",vendor:"Ackermann",tier:"Standard",price:1200,unit:"unit"},{id:"nc-03",name:"Master Station",vendor:"Ackermann",tier:"Standard",price:2400,unit:"unit"}],"BMS":[{id:"bms-01",name:"DDC Controller",vendor:"Honeywell",tier:"Standard",price:4500,unit:"unit"},{id:"bms-02",name:"CentraLine Server",vendor:"Honeywell",tier:"Premium",price:15000,unit:"unit"}],"IPTV":[{id:"iptv-01",name:"IPTV Encoder",vendor:"ZeeVee",tier:"Standard",price:2200,unit:"unit"},{id:"iptv-02",name:"IPTV Set-Top Box",vendor:"ZeeVee",tier:"Standard",price:450,unit:"unit"}],"Queue Management":[{id:"qms-01",name:"QMS Kiosk Terminal",vendor:"Wavetec",tier:"Standard",price:8500,unit:"unit"},{id:"qms-02",name:"QMS Display Unit",vendor:"Wavetec",tier:"Standard",price:3200,unit:"unit"}]},"Critical Communication":{"TETRA Terminal":[{id:"tetra-01",name:"SC21 TETRA Radio",vendor:"Sepura",tier:"Standard",price:3800,unit:"unit"},{id:"tetra-02",name:"STP9000 TETRA Radio",vendor:"Sepura",tier:"Premium",price:5200,unit:"unit"}],"DMR Terminal":[{id:"dmr-01",name:"DP4801e DMR Radio",vendor:"Motorola",tier:"Standard",price:2800,unit:"unit"},{id:"dmr-02",name:"DP4601e DMR Radio",vendor:"Motorola",tier:"Economy",price:1900,unit:"unit"}],"Dispatch System":[{id:"disp-01",name:"T2 Dispatch Console",vendor:"L3Harris",tier:"Premium",price:45000,unit:"unit"}],"TETRA Base Station":[{id:"tetra-03",name:"TetraNode Base Station",vendor:"Rohill",tier:"Standard",price:85000,unit:"unit"}]},"ICT Solutions":{"IP Phone":[{id:"ict-01",name:"6930 IP Phone",vendor:"Mitel",tier:"Standard",price:520,unit:"unit"},{id:"ict-02",name:"6920 IP Phone",vendor:"Mitel",tier:"Economy",price:350,unit:"unit"}],"Network Switch":[{id:"ict-03",name:"Catalyst 9200L-48P PoE Switch",vendor:"Cisco",tier:"Standard",price:6800,unit:"unit"},{id:"ict-04",name:"Catalyst 9300-48P PoE Switch",vendor:"Cisco",tier:"Premium",price:12500,unit:"unit"}],"Firewall":[{id:"ict-05",name:"FortiGate 100F",vendor:"Fortinet",tier:"Standard",price:8500,unit:"unit"},{id:"ict-06",name:"FortiGate 200F",vendor:"Fortinet",tier:"Premium",price:18000,unit:"unit"}],"Wireless AP":[{id:"ict-07",name:"Catalyst 9120AXI AP",vendor:"Cisco",tier:"Standard",price:1800,unit:"unit"},{id:"ict-08",name:"AP-635 Wi-Fi 6E AP",vendor:"Aruba",tier:"Premium",price:2400,unit:"unit"}],"UPS":[{id:"ict-09",name:"Smart-UPS 3000VA",vendor:"APC",tier:"Standard",price:4200,unit:"unit"}],"Structured Cabling":[{id:"ict-10",name:"CAT6A Cable (305m box)",vendor:"CommScope",tier:"Standard",price:1100,unit:"box"},{id:"ict-11",name:"48-Port Patch Panel",vendor:"CommScope",tier:"Standard",price:450,unit:"unit"}]}};
+
+const SCENARIOS = [
+  {title:"Hospital Security",icon:"🏥",brief:"King Fahd Hospital in Riyadh needs a complete security and communication system across 3 buildings. Requirements: 150 CCTV cameras (mix of indoor and outdoor), access control on all 40 entry points, nurse call system for 200 beds, PA system across all floors, fire alarm system, and a BMS for centralized facility management. Standard budget tier."},
+  {title:"School Campus",icon:"🏫",brief:"International school campus in Jeddah — 2 buildings, 15 classrooms. Need CCTV (60 cameras indoor/outdoor), access control at main gates and admin areas (10 doors), fire alarm system, PA system for announcements, and IPTV for 15 classrooms. Economy budget."},
+  {title:"Oil & Gas Facility",icon:"🏭",brief:"Oil refinery near Dammam needs a critical communication system for 150 field workers. TETRA radio system with base station, 150 handheld terminals, and a central dispatch console. Also need 80 outdoor CCTV cameras for perimeter security with premium-grade equipment. Include network switches and firewall for the control room."},
+];
+
+const INDUSTRIES = ["Healthcare","Education","Government","Oil & Gas","Banking","Hospitality","Military","Entertainment","Commercial","Residential"];
+const SOLUTION_AREAS = ["CCTV","Access Control","Fire Alarm","PA System","Nurse Call","BMS","IPTV","Queue Management","TETRA Radio","DMR Radio","IP Telephony","Data Network","Wireless Network"];
+
+const SYSTEM_PROMPT = `You are QuoteEngine AI, a quotation engine for enterprise systems integrators. Given a client brief, generate a structured quotation using the product catalog provided.
+
+PRODUCT CATALOG (use ONLY these products):
+${JSON.stringify(PRODUCT_CATALOG)}
+
+RULES:
+1. Parse the brief to identify: client name, location, industry, required systems, scale, and budget tier (Economy/Standard/Premium).
+2. If budget tier is not specified, default to "Standard".
+3. Select products from the catalog matching the required systems and budget tier.
+4. Estimate quantities based on the brief.
+5. For CCTV, if total cameras > 32, add NVRs (1 per 32 cameras).
+6. For Access Control, add 1 controller per 4 doors/readers.
+7. For Fire Alarm, estimate 1 detector per 50 sqm. If area not given, estimate from context.
+8. Group line items by solution area.
+
+Respond with ONLY valid JSON (no markdown, no backticks, no explanation):
+{"clientName":"string","projectName":"string","location":"string","industry":"string","budgetTier":"Economy|Standard|Premium","summary":"1-2 sentence project summary","lineItems":[{"solutionArea":"string","productId":"string","productName":"string","vendor":"string","quantity":0,"unitPrice":0,"notes":"brief justification"}],"recommendations":"2-3 sentences on product selection and upgrade suggestions"}`;
+
+const LOADING_STEPS = ["Analyzing requirements...","Mapping solution areas...","Selecting vendors & products...","Calculating quantities...","Building quotation..."];
+
+// ─── HELPERS ────────────────────────────────────────────────────
+function formatSAR(n){ return `SAR ${n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}` }
+function genQuoteNum(){ const d=new Date(); return `QE-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.floor(Math.random()*900+100)}` }
+
+// ─── API CALL ───────────────────────────────────────────────────
+async function callAI(brief) {
+  const res = await fetch("/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ brief, systemPrompt: SYSTEM_PROMPT }),
+  });
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  const data = await res.json();
+  const cleaned = data.content.replace(/```json|```/g, "").trim();
+  return JSON.parse(cleaned);
+}
+
+// ─── GENERATE QUOTE ─────────────────────────────────────────────
+async function handleGenerate(brief) {
+  state.error = "";
+  state.loading = true;
+  state.loadingStep = 0;
+  state.screen = "loading";
+  render();
+
+  const stepInterval = setInterval(() => {
+    if (state.loadingStep < LOADING_STEPS.length - 1) {
+      state.loadingStep++;
+      render();
+    }
+  }, 1800);
+
+  try {
+    const parsed = await callAI(brief);
+    clearInterval(stepInterval);
+
+    const quoteNum = genQuoteNum();
+    const today = new Date();
+    const validity = new Date(today);
+    validity.setDate(validity.getDate() + 30);
+
+    state.quote = {
+      ...parsed,
+      quoteNumber: quoteNum,
+      date: today.toISOString().split("T")[0],
+      validUntil: validity.toISOString().split("T")[0],
+      status: "Draft",
+      lineItems: parsed.lineItems.map((item, i) => ({
+        ...item, id: `li-${i}`, subtotal: item.quantity * item.unitPrice,
+      })),
+    };
+    state.quotes.unshift(state.quote);
+    state.viewMode = "quote";
+    state.screen = "review";
+  } catch (err) {
+    clearInterval(stepInterval);
+    console.error(err);
+    state.error = "Failed to generate quote. Please try again.";
+    state.screen = "input";
+  } finally {
+    state.loading = false;
+    render();
+  }
+}
+
+// ─── RENDER ─────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById("app");
+  switch (state.screen) {
+    case "home": app.innerHTML = renderHome(); break;
+    case "input": app.innerHTML = renderInput(); break;
+    case "loading": app.innerHTML = renderLoading(); break;
+    case "review": app.innerHTML = renderReview(); break;
+  }
+  bindEvents();
+}
+
+// ─── HOME SCREEN ────────────────────────────────────────────────
+function renderHome() {
+  const pipelineVal = state.quotes.reduce((s,q)=>s+q.lineItems.reduce((a,i)=>a+i.subtotal,0),0);
+  return `
+    <div class="header">
+      <div class="logo-box">
+        <div class="logo-icon">Q</div>
+        <div class="logo-text"><h2 class="outfit">QuoteEngine AI</h2><p>AI-Powered Quotation Automation</p></div>
+      </div>
+      <div class="header-date">${new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="label">Total Quotes</div><div class="value">${state.quotes.length}</div></div>
+      <div class="stat-card"><div class="label">Avg. Generation</div><div class="value">~12s</div></div>
+      <div class="stat-card"><div class="label">Pipeline Value</div><div class="value">${state.quotes.length>0?formatSAR(pipelineVal):'SAR 0'}</div></div>
+      <div class="stat-card"><div class="label">Products</div><div class="value">60+</div></div>
+    </div>
+    <div class="cta-area"><button class="cta-btn" data-action="new-quote">+ Generate New Quotation</button></div>
+    <div class="recent">
+      <h3>Recent Quotations</h3>
+      ${state.quotes.length===0?'<div class="recent-empty">No quotations yet. Generate your first one above.</div>':
+        state.quotes.map((q,i)=>`
+          <div class="quote-row" data-action="view-quote" data-index="${i}">
+            <div><div class="name">${q.projectName}</div><div class="meta">${q.clientName} · ${q.quoteNumber}</div></div>
+            <div style="text-align:right"><div class="price">${formatSAR(q.lineItems.reduce((s,it)=>s+it.subtotal,0))}</div><span class="badge ${q.status==='Draft'?'badge-draft':'badge-invoiced'}">${q.status}</span></div>
+          </div>`).join('')}
+    </div>`;
+}
+
+// ─── INPUT SCREEN ───────────────────────────────────────────────
+function renderInput() {
+  const m = state.inputMode;
+  return `
+    <div class="sub-header">
+      <button class="back-btn" data-action="go-home">←</button>
+      <h2 class="outfit">New Quotation</h2>
+    </div>
+    <div class="mode-toggle">
+      <button class="mode-btn ${m==='chat'?'active':''}" data-action="mode-chat">💬 Chat Mode</button>
+      <button class="mode-btn ${m==='form'?'active':''}" data-action="mode-form">📋 Form Mode</button>
+    </div>
+    ${state.error?`<div class="error-box">${state.error}</div>`:''}
+    <div class="input-area">
+      ${m==='chat'? renderChatMode() : renderFormMode()}
+    </div>`;
+}
+
+function renderChatMode() {
+  return `
+    <div class="input-hint">Describe your project requirements in plain English. Be specific about quantities, areas, and budget.</div>
+    <div style="margin-bottom:18px">
+      <div style="font-size:12px;color:var(--t4);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Quick Start</div>
+      ${SCENARIOS.map((s,i)=>`
+        <button class="scenario-card" data-action="scenario" data-index="${i}">
+          <div class="scenario-title"><span>${s.icon}</span> ${s.title}</div>
+          <div class="scenario-preview">${s.brief.slice(0,100)}...</div>
+        </button>`).join('')}
+    </div>
+    <div class="chat-box">
+      <textarea id="chat-input" placeholder="e.g. Hospital in Riyadh, 3 buildings, 150 cameras, access control on 40 doors...">${state.chatInput}</textarea>
+      <button class="send-btn ${state.chatInput.trim()?'active':'inactive'}" data-action="send">▶</button>
+    </div>`;
+}
+
+function renderFormMode() {
+  const f = state.formData;
+  return `
+    <div class="form-grid">
+      <div class="form-group"><label>Client Name</label><input id="f-client" value="${f.clientName}" placeholder="e.g. King Fahd Hospital"></div>
+      <div class="form-group"><label>Location</label><input id="f-location" value="${f.location}" placeholder="e.g. Riyadh"></div>
+    </div>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="form-group"><label>Industry</label><select id="f-industry"><option value="">Select industry</option>${INDUSTRIES.map(i=>`<option ${f.industry===i?'selected':''}>${i}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Budget Tier</label><div class="tier-btns">${['Economy','Standard','Premium'].map(t=>`<button class="tier-btn ${f.budgetTier===t?'active':''}" data-action="tier" data-tier="${t}">${t}</button>`).join('')}</div></div>
+    </div>
+    <div style="margin-top:12px"><label style="font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.04em">Solution Areas</label>
+      <div class="solution-chips">${SOLUTION_AREAS.map(a=>`<button class="chip ${f.solutionAreas.includes(a)?'active':''}" data-action="chip" data-area="${a}">${f.solutionAreas.includes(a)?'✓ ':''}${a}</button>`).join('')}</div>
+    </div>
+    <div style="margin-top:12px"><label style="font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.04em">Additional Details</label>
+      <textarea id="f-desc" style="width:100%;min-height:80px;padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-h);border-radius:8px;font-size:14px;resize:vertical;margin-top:6px" placeholder="Number of buildings, cameras, doors, beds, floors, etc.">${f.description}</textarea>
+    </div>
+    <button class="generate-btn ${f.clientName&&f.solutionAreas.length?'active':'inactive'}" data-action="form-submit">✨ Generate Quotation</button>`;
+}
+
+// ─── LOADING SCREEN ─────────────────────────────────────────────
+function renderLoading() {
+  return `
+    <div class="loading-screen">
+      <div>
+        <div class="loading-icon">✨</div>
+        <h2 class="outfit" style="font-size:20px;margin-bottom:24px">Generating Quotation</h2>
+        <div class="loading-steps">
+          ${LOADING_STEPS.map((s,i)=>`
+            <div class="loading-step ${i<=state.loadingStep?'':'inactive'}">
+              ${i<state.loadingStep?'<span class="check-icon">✓</span>':i===state.loadingStep?'<div class="spinner"></div>':'<div style="width:16px;height:16px;border-radius:8px;background:rgba(255,255,255,0.08)"></div>'}
+              <span>${s}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ─── REVIEW SCREEN ──────────────────────────────────────────────
+function renderReview() {
+  const q = state.quote;
+  if (!q) return '';
+  const isExport = state.viewMode === "pdf" || state.viewMode === "invoice";
+  const grouped = {};
+  q.lineItems.forEach(i => { if(!grouped[i.solutionArea]) grouped[i.solutionArea]=[]; grouped[i.solutionArea].push(i); });
+  const subtotal = q.lineItems.reduce((s,i)=>s+i.subtotal,0);
+  const vat = subtotal * 0.15;
+  const total = subtotal + vat;
+
+  return `
+    <div class="sub-header">
+      <button class="back-btn" data-action="${isExport?'back-review':'go-home'}">←</button>
+      <h2 class="outfit">${state.viewMode==='invoice'?'Invoice':state.viewMode==='pdf'?'Quote Preview':'Review Quotation'}</h2>
+      ${!isExport?`<div class="review-actions" style="margin-left:auto">
+        <button class="action-btn outline" data-action="view-pdf">⬇ Export PDF</button>
+        <button class="action-btn primary" data-action="view-invoice">🧾 Convert to Invoice</button>
+      </div>`:`<button class="action-btn primary" data-action="print" style="margin-left:auto">⬇ Print / Save PDF</button>`}
+    </div>
+    <div class="doc-area ${isExport?'export':''}">
+      ${isExport?`
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid var(--accent)">
+          <div><div class="outfit" style="font-size:24px;font-weight:800;color:#0f172a">[Your Company Name]</div><div style="font-size:12px;color:#64748b;margin-top:4px">Enterprise ICT & Systems Integration</div></div>
+          <div style="text-align:right"><div class="outfit" style="font-size:20px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em">${state.viewMode==='invoice'?'INVOICE':'QUOTATION'}</div><div style="font-size:13px;color:#64748b;margin-top:4px">${state.viewMode==='invoice'?q.quoteNumber.replace('-Q-','-INV-'):q.quoteNumber}</div></div>
+        </div>`:''}
+      <div class="quote-meta">
+        <div><div class="meta-label">Client</div><div style="font-size:15px;font-weight:600;margin-top:2px">${q.clientName}</div><div style="font-size:13px;color:${isExport?'#64748b':'var(--t2)'};margin-top:2px">${q.location} · ${q.industry}</div></div>
+        <div style="text-align:right"><div class="meta-label">Date</div><div style="font-size:14px;margin-top:2px">${q.date}</div><div style="font-size:12px;color:${isExport?'#64748b':'var(--t2)'};margin-top:2px">Valid until: ${q.validUntil}</div></div>
+        <div style="grid-column:1/-1"><div class="meta-label">Project</div><div style="font-size:14px;margin-top:2px">${q.projectName}</div><div style="font-size:13px;color:${isExport?'#64748b':'var(--t2)'};margin-top:2px">${q.summary}</div></div>
+      </div>
+      ${Object.entries(grouped).map(([area, items])=>`
+        <div class="solution-header">${area}</div>
+        <table><thead><tr><th>Product</th><th>Vendor</th><th class="right">Qty</th><th class="right">Unit Price</th><th class="right">Subtotal</th>${!isExport?'<th></th>':''}</tr></thead><tbody>
+          ${items.map(item=>`<tr>
+            <td style="font-weight:500">${item.productName}</td>
+            <td style="color:${isExport?'#64748b':'var(--t2)'}">${item.vendor}</td>
+            <td class="right">${isExport?item.quantity:`<input type="number" class="qty-input" value="${item.quantity}" min="1" data-id="${item.id}" data-field="quantity">`}</td>
+            <td class="right">${isExport?formatSAR(item.unitPrice):`<input type="number" class="price-input" value="${item.unitPrice}" min="0" data-id="${item.id}" data-field="unitPrice">`}</td>
+            <td class="right" style="font-weight:600">${formatSAR(item.subtotal)}</td>
+            ${!isExport?`<td class="right"><button class="remove-btn" data-action="remove-item" data-id="${item.id}">✕</button></td>`:''}
+          </tr>`).join('')}
+        </tbody></table>`).join('')}
+      <div class="totals-box">
+        <div class="total-row"><span>Subtotal</span><span>${formatSAR(subtotal)}</span></div>
+        <div class="total-row"><span>VAT (15%)</span><span>${formatSAR(vat)}</span></div>
+        <div class="total-grand"><span>Total</span><span>${formatSAR(total)}</span></div>
+        <div class="total-usd">≈ USD ${(total*0.267).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+      </div>
+      ${q.recommendations?`<div class="reco-box"><div class="reco-label">AI Recommendations</div><div class="reco-text">${q.recommendations}</div></div>`:''}
+      ${state.viewMode==='invoice'?`<div class="payment-box"><div style="font-size:12px;font-weight:700;${isExport?'color:#0f172a':'color:var(--t1)'};margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">Payment Details</div><div style="font-size:13px;line-height:1.8;color:${isExport?'#64748b':'var(--t2)'}">Payment Terms: Net 30 Days<br>Bank: [Bank Name]<br>Account: [Account Number]<br>IBAN: [IBAN Number]<br>SWIFT: [SWIFT Code]</div></div>`:''}
+      ${isExport?`
+        <div class="terms-box"><div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em">Terms & Conditions</div><div style="font-size:11px;line-height:1.7;color:#64748b">1. Prices are in Saudi Riyals (SAR) and exclusive of VAT unless stated. 2. This quotation is valid for 30 days from the date of issue. 3. Delivery timeline will be confirmed upon purchase order receipt. 4. Installation and commissioning services are included where applicable. 5. Warranty as per manufacturer terms applies to all equipment.</div></div>
+        <div class="signature-grid"><div><div class="sig-line"></div><div style="font-size:12px;color:#64748b">Authorized Signature</div><div style="font-size:11px;color:#94a3b8;margin-top:2px">Date: _______________</div></div><div><div class="sig-line"></div><div style="font-size:12px;color:#64748b">Client Acceptance</div><div style="font-size:11px;color:#94a3b8;margin-top:2px">Date: _______________</div></div></div>
+        <div class="doc-footer">Generated by QuoteEngine AI</div>
+      `:''}
+    </div>`;
+}
+
+// ─── EVENT BINDING ──────────────────────────────────────────────
+function bindEvents() {
+  document.querySelectorAll("[data-action]").forEach(el => {
+    el.addEventListener("click", (e) => {
+      const action = el.dataset.action;
+      switch(action) {
+        case "new-quote": state.screen="input"; state.chatInput=""; state.error=""; render(); break;
+        case "go-home": state.screen="home"; render(); break;
+        case "mode-chat": state.inputMode="chat"; render(); break;
+        case "mode-form": state.inputMode="form"; render(); break;
+        case "scenario": state.chatInput=SCENARIOS[+el.dataset.index].brief; render(); break;
+        case "send": if(state.chatInput.trim()) handleGenerate(state.chatInput); break;
+        case "form-submit":
+          const f=state.formData;
+          if(f.clientName&&f.solutionAreas.length){
+            const brief=`Client: ${f.clientName}\nIndustry: ${f.industry}\nLocation: ${f.location}\nBudget Tier: ${f.budgetTier}\nRequired Systems: ${f.solutionAreas.join(', ')}\nDetails: ${f.description}`;
+            handleGenerate(brief);
+          }
+          break;
+        case "tier": state.formData.budgetTier=el.dataset.tier; render(); break;
+        case "chip":
+          const a=el.dataset.area;
+          const idx=state.formData.solutionAreas.indexOf(a);
+          if(idx>-1) state.formData.solutionAreas.splice(idx,1); else state.formData.solutionAreas.push(a);
+          render(); break;
+        case "view-quote": state.quote=state.quotes[+el.dataset.index]; state.viewMode="quote"; state.screen="review"; render(); break;
+        case "view-pdf": state.viewMode="pdf"; render(); break;
+        case "view-invoice": state.viewMode="invoice"; render(); break;
+        case "back-review": state.viewMode="quote"; render(); break;
+        case "print": window.print(); break;
+        case "remove-item":
+          state.quote.lineItems=state.quote.lineItems.filter(i=>i.id!==el.dataset.id);
+          render(); break;
+      }
+    });
+  });
+
+  // Chat input sync
+  const chatEl = document.getElementById("chat-input");
+  if(chatEl) chatEl.addEventListener("input", e => { state.chatInput = e.target.value; document.querySelector('.send-btn').className = `send-btn ${e.target.value.trim()?'active':'inactive'}`; });
+
+  // Form field sync
+  const fc=document.getElementById("f-client"); if(fc) fc.addEventListener("input",e=>{state.formData.clientName=e.target.value});
+  const fl=document.getElementById("f-location"); if(fl) fl.addEventListener("input",e=>{state.formData.location=e.target.value});
+  const fi=document.getElementById("f-industry"); if(fi) fi.addEventListener("change",e=>{state.formData.industry=e.target.value});
+  const fd=document.getElementById("f-desc"); if(fd) fd.addEventListener("input",e=>{state.formData.description=e.target.value});
+
+  // Inline edits for qty/price
+  document.querySelectorAll(".qty-input,.price-input").forEach(el => {
+    el.addEventListener("change", e => {
+      const id=el.dataset.id, field=el.dataset.field, val=Number(e.target.value);
+      const item=state.quote.lineItems.find(i=>i.id===id);
+      if(item){ item[field]=val; item.subtotal=item.quantity*item.unitPrice; render(); }
+    });
+  });
+}
+
+// ─── INIT ───────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
